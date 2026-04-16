@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device Tree Source for the H3ULCB REA VSPAUTO ComExpress Extension board for raa279972
+ *
+ * Copyright (C) 2023 Renesas Electronics Corp.
+ */
+
+#include "r8a779m1-ulcb.dts"
+#include "ulcb-CeX.dtsi"
+
+/ {
+	model = "H3eSK+CeX 9972 on CSI20 I2C4";
+	compatible = "renesas,h3ulcb", "renesas,r8a7795";
+		
+	soc: soc {
+		/delete-node/ imrlx4_imr0;
+		/delete-node/ imrlx4_imr1;
+		/delete-node/ imrlx4_imr2;
+		/delete-node/ imrlx4_imr3;
+	};
+	
+	leds {	    
+	    led5 {
+	        /delete-property/ gpios;
+	    };
+	    led6 {
+	        /delete-property/ gpios;
+	    };
+	};
+};
+
+//====================================
+// csi40 on i2c2 + vin0~vin3
+//====================================
+&csi20 {
+    status = "okay";
+	
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+
+			csi40_in: endpoint {
+				ecc-interrupt;  /*  enable ecc interrupt. Use only for Debugging */
+				clock-lanes = <0>;
+				data-lanes = <1 2>;
+				remote-endpoint = <&raa279972_csi>;
+			};
+		};
+
+		port@1 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			reg = <1>;
+
+			csi20vin0: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&vin0csi20>;
+			};
+			csi20vin1: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&vin1csi20>;
+			};
+			csi20vin2: endpoint@2 {
+				reg = <2>;
+				remote-endpoint = <&vin2csi20>;
+			};
+			csi20vin3: endpoint@3 {
+				reg = <3>;
+				remote-endpoint = <&vin3csi20>;
+			};
+		};
+	};
+};
+
+
+//====================================
+// csi41 on i2c4 + vin4~vin7
+//====================================
+&csi40 {
+    status = "disabled";
+};
+&csi41 {
+    status = "disabled";
+};
+
+&i2c4 {
+	status = "okay";
+    
+    raa279972@3d {
+        compatible = "raa,raa279972";
+        reg = <0x3D>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+		
+        ahl,dummy = <0>;    /* 1 to enable dummy mode */
+        ahl,debug = <1>;    /* 1 for the AHL debug message */
+        panel = <1080>;     /* 0:disable, 720 or 1080 */
+        vid.source = <0>;   /* 0:ISP 1:HDMI 2:AHD (wo CCH) */
+        vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+        vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+        
+        port@0 {
+            reg = <0>;
+            raa279972_ahd0: endpoint {
+                virtual-channel = <0>;
+            };
+        };
+        port@2 {
+            reg = <2>;        
+            raa279972_csi: endpoint {
+                clock-lanes = <0>;
+                data-lanes = <1 2>;
+                csi-rate = <297>;    /* 720P30_2Lane = 37.125*16/2 =297 */
+                remote-endpoint = <&csi40_in>;
+            };
+        };
+	};
+};
+
+
+//----------------------
+// to make IMR as /dev/video4~7. Enable VIN0~VIN3.
+//---------------------
+
+&vin0 {
+    status = "okay";
+};
+&vin1 {
+    status = "okay";
+};
+&vin2 {
+    status = "okay";
+};
+&vin3 {
+    status = "okay";
+};
+
+&vin4 {
+    status = "disabled";
+	/delete-node/ vin4csi20;
+};
+&vin5 {
+    status = "disabled";
+	/delete-node/ vin5csi20;
+};
+&vin6 {
+    status = "disabled";
+	/delete-node/ vin6csi20;
+};
+&vin7 {
+    status = "disabled";
+	/delete-node/ vin7csi20;
+};
+
+
+
+

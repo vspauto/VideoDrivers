@@ -1,0 +1,377 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device Tree Source for the H3ULCB AHL 9974 board
+ *
+ * Copyright (C) 2021 Renesas Electronics Corp.
+ */
+
+
+#include "r8a77950-ulcb.dts"
+
+/ {
+	model = "Renesas H3ULCB AHL 9974 on r8a77950 ES1.1";
+	compatible = "renesas,h3ulcb", "renesas,r8a7795";
+
+	soc: soc {
+		/delete-node/ imrlx4_imr0;
+		/delete-node/ imrlx4_imr1;
+		/delete-node/ imrlx4_imr2;
+		/delete-node/ imrlx4_imr3;
+	};
+    	
+	//---keyboard {
+	//---    /delete-node/ key-1;
+	//---};
+	
+	leds {
+        /delete-node/ led5;
+        /delete-node/ led6;	
+	};
+};
+
+
+&i2c4 {
+
+	status = "okay";
+
+	raa279971@16 {
+		compatible = "raa,raa279971";
+		reg = <0x16>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		ahl,dummy = <0>;	/* 1 for the dummy debug mode */
+        vid.format = <0>;   /* See "vid.format" on 9974. */
+        
+		port@0 {
+			reg = <0>;
+			raa279971_ep0: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+		port@1 {
+			reg = <1>;
+			raa279971_ahd0: endpoint {
+				remote-endpoint = <&raa279972_ahd0>;
+			};
+		};
+	};
+	raa279971@17 {
+		compatible = "raa,raa279971";
+		reg = <0x17>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		ahl,dummy = <0>;	/* 1 for the dummy debug mode */
+        vid.format = <0>;   /* See "vid.format" on 9974. */
+        
+		port@0 {
+			reg = <0>;
+			raa279971_ep1: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+		port@1 {
+			reg = <1>;
+			raa279971_ahd1: endpoint {
+				remote-endpoint = <&raa279972_ahd1>;
+			};
+		};
+	};
+	raa279971@18 {
+		compatible = "raa,raa279971";
+		reg = <0x18>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		ahl,dummy = <0>;	/* 1 for the dummy debug mode */
+        vid.format = <0>;   /* See "vid.format" on 9974. */
+        
+		port@0 {
+			reg = <0>;
+			raa279971_ep2: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+		port@1 {
+			reg = <1>;
+			raa279971_ahd2: endpoint {
+				remote-endpoint = <&raa279972_ahd2>;
+			};
+		};
+	};
+	raa279971@19 {
+		compatible = "raa,raa279971";
+		reg = <0x19>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		ahl,dummy = <0>;	/* 1 for the dummy debug mode */
+        vid.format = <0>;   /* See "vid.format" on 9974. */
+        
+		port@0 {
+			reg = <0>;
+			raa279971_ep3: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+		port@1 {
+			reg = <1>;
+			raa279971_ahd3: endpoint {
+				remote-endpoint = <&raa279972_ahd3>;
+			};
+		};
+	};
+
+	
+	video-receiver@3D {
+		compatible = "raa,raa279974";
+		reg = <0x3D>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		
+		interrupt-parent = <&gpio6>;
+		interrupt-names = "intrq1", "intrq2";
+		interrupts = <30 IRQ_TYPE_LEVEL_LOW>,
+			     <31 IRQ_TYPE_LEVEL_LOW>;
+
+		//--- ahl,dt = <0>;		// 0:UYVY, 1:BGR3
+		//--- ahl,pclk = <75>; 	// 720P60 74.25MHz or 720P30 37.125MHz.
+		ahl,dummy = <0>;	// 1 for the dummy debug mode
+		ahl,debug = <1>;	/* 1 for the AHL debug message */
+		panel = <1080>;     /* 0:disable, 720 or 1080 */
+		
+	    vid.source = <0>;   /* 0:ISP 1:HDMI */
+	    vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+	    vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+	    //--- cch = <1>;          /* enable ControlChannel */
+
+
+        port@0 {
+            reg = <0>;
+            raa279972_ahd0: endpoint@0 {
+				virtual-channel = <0>;
+				remote-endpoint = <&raa279971_ep0>;
+
+	            vid.source = <0>;   /* 0:ISP 1:HDMI */
+	            vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+	            vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */				
+			};
+		};
+        port@1 {
+            reg = <1>;
+            raa279972_ahd1: endpoint@1 {
+				virtual-channel = <1>;
+				remote-endpoint = <&raa279971_ep1>;
+	            vid.source = <1>;   /* 0:ISP 1:HDMI */
+	            vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+	            vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */				
+			};
+		};
+        port@2 {
+            reg = <2>;
+            raa279972_ahd2: endpoint@2 {
+				virtual-channel = <2>;
+				remote-endpoint = <&raa279971_ep2>;
+	            vid.source = <1>;   /* 0:ISP 1:HDMI */
+	            vid.media = <2>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+	            vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */				
+			};
+		};
+        port@3 {
+            reg = <3>;
+            raa279972_ahd3: endpoint@3 {
+				virtual-channel = <3>;
+				remote-endpoint = <&raa279971_ep3>;
+	            vid.source = <0>;   /* 0:ISP 1:HDMI */
+	            vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+	            vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */				
+			};
+		};
+		/* port@4 reserved for CVBS. */
+        // port@4 {
+        //    reg = <4>;
+        //    raa279974_afe: endpoint {
+		//		remote-endpoint = <&cvbs_con>;
+		//	};
+		//};
+		port@5 {
+			reg = <5>;
+			raa279974_csi2: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				//virtual-channel = <0>;	/* Set virtual channel. */
+                remote-endpoint = <&csi41_in>;
+			};
+		};
+		// reserved port@6 for BT601(BT656) output.
+	};	
+};
+
+&csi20 {
+	status = "disabled";
+};
+
+&csi40 {
+	status = "disabled";
+};
+
+&csi41 {
+	status = "okay";
+	
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+
+			csi41_in: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				remote-endpoint = <&raa279974_csi2>;
+				multi-channel = <15>; /* 4CHs = 1111b */
+			};
+		};
+
+		port@1 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			reg = <1>;
+
+			csi41vin4: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&vin4csi41>;
+			};
+			csi41vin5: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&vin5csi41>;
+			};
+			csi41vin6: endpoint@2 {
+				reg = <2>;
+				remote-endpoint = <&vin6csi41>;
+			};
+			csi41vin7: endpoint@3 {
+				reg = <3>;
+				remote-endpoint = <&vin7csi41>;
+			};
+		};
+	};
+};
+
+&vin0 {
+	status = "disabled";
+};
+
+&vin1 {
+	status = "disabled";
+};
+&vin2 {
+	status = "disabled";
+};
+&vin3 {
+	status = "disabled";
+};
+
+/*=========================================================*/
+/* for CSI41 that is on Com-Express (CSI2) raa279974 */
+&vin4 {
+    status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			reg = <1>;
+
+			//vin4csi20: endpoint@0 {
+			//	reg = <0>;
+			//	remote-endpoint= <&csi20vin4>;
+			//};
+			vin4csi41: endpoint@3 {
+				reg = <3>;
+				remote-endpoint= <&csi41vin4>;
+			};
+		};
+	};
+};
+&vin5 {
+    status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			reg = <1>;
+
+			//vin5csi20: endpoint@0 {
+			//	reg = <0>;
+			//	remote-endpoint= <&csi20vin5>;
+			//};
+			vin5csi41: endpoint@3 {
+				reg = <3>;
+				remote-endpoint= <&csi41vin5>;
+			};
+		};
+	};
+};
+&vin6 {
+    status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			reg = <1>;
+
+			//vin6csi20: endpoint@0 {
+			//	reg = <0>;
+			//	remote-endpoint= <&csi20vin6>;
+			//};
+			vin6csi41: endpoint@3 {
+				reg = <3>;
+				remote-endpoint= <&csi41vin6>;
+			};
+		};
+	};
+};
+&vin7 {
+    status = "okay";
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@1 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			reg = <1>;
+
+			//vin7csi20: endpoint@0 {
+			//	reg = <0>;
+			//	remote-endpoint= <&csi20vin7>;
+			//};
+			vin7csi41: endpoint@3 {
+				reg = <3>;
+				remote-endpoint= <&csi41vin7>;
+			};
+		};
+	};
+};
+
+
+

@@ -1,0 +1,260 @@
+/*
+ * Device Tree Source for the H3eSK+CeX 8842 board
+ *
+ * Copyright (C) 2023 Renesas Electronics Corp.
+ *
+ * This file is licensed under the terms of the GNU General Public License
+ * version 2.  This program is licensed "as is" without any warranty of any
+ * kind, whether express or implied.
+ */
+
+/dts-v1/;
+#include "r8a779m1-ulcb.dts"
+#include "ulcb-CeX.dtsi"
+
+/ {
+	model = "H3eSK+CeX 8842 on CSI40 I2C4";
+	compatible = "renesas,h3ulcb", "renesas,r8a7795";
+
+	soc: soc {
+		/delete-node/ imrlx4_imr0;
+		/delete-node/ imrlx4_imr1;
+		/delete-node/ imrlx4_imr2;
+		/delete-node/ imrlx4_imr3;
+	};
+
+	/delete-node/ cvbs-in;
+	/delete-node/ hdmi-in;
+	
+	cvbs-in {
+		compatible = "composite-video-connector";
+		label = "CVBS1 IN";
+
+		port {
+			cvbs_con: endpoint {
+				remote-endpoint = <&tw8842_ain>;
+			};
+		};
+	};
+	//cvbs1-in {
+	//	compatible = "composite-video-connector";
+	//	label = "CVBS2 IN";
+	//
+	//	port {
+	//		cvbs1_con: endpoint {
+	//			remote-endpoint = <&tw8842_ain1>;
+	//		};
+	//	};
+	//};
+
+
+	//---ref:salvator-common.dtsi
+	hdmi1-in {
+		compatible = "hdmi-connector";
+		label = "HDMI1 IN";
+		type = "a";
+
+		port {
+			hdmi1_in_con: endpoint {
+				remote-endpoint = <&tw8842_dtva>;
+			};
+		};
+	};
+	hdmi2-in {
+		compatible = "hdmi-connector";
+		label = "HDMI2 IN";
+		type = "a";
+	
+		port {
+			hdmi2_in_con: endpoint {
+				remote-endpoint = <&tw8842_dtvb>;
+			};
+		};
+	};
+};
+
+
+
+// r8a77951.dtsi    
+&du {
+	ports {
+		/delete-node/ port@0;   // du_out_rgb
+//		/delete-node/ port@2;   // dw_hdmi1_in
+//		/delete-node/ port@3;   // lvds0_in 
+	};
+};
+
+// r8a77951-salvator-xs.dts
+//&hdmi1 {
+//	status = "disabled";
+//};
+// salvator-common.dtsi
+&lvds0 {
+	status = "disabled";
+};
+
+
+&i2c4 {
+	status = "okay";
+	
+	//-- /delete-property/ clock-frequency;
+	//-- /delete-node/ video-receiver@70;
+
+
+	video-receiver@44 {
+		compatible = "tw,tw8842";
+		reg = <0x44>;
+
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		//-- TW8842_PORT_AIN0 = 0,
+		//   share with TW8842_PORT_AIN1 = 1
+        port@0 { /*afe CVBS1 or CVBS2 */
+            reg = <0>;
+
+            tw8842_ain: endpoint {
+				remote-endpoint = <&cvbs_con>;
+			};
+		};
+
+		port@2 { /*mipirx*/
+            reg = <2>;
+		
+            tw8842_mipirx: endpoint {
+				remote-endpoint = <&hdmi1_in_con>;
+			};
+		};
+
+		port@3 { /*dtva*/
+            reg = <3>;
+		
+            tw8842_dtva: endpoint {
+				remote-endpoint = <&hdmi1_in_con>;
+			};
+		};
+
+        port@4 { /*dtvb*/
+            reg = <4>;
+		
+            tw8842_dtvb: endpoint {
+				remote-endpoint = <&hdmi2_in_con>;
+			};
+		};
+
+        port@5 { /*lvdsrx1*/
+            reg = <5>;
+		
+            tw8842_lvdsrx1: endpoint {
+				remote-endpoint = <&hdmi2_in_con>;
+			};
+		};
+        port@6 { /*lvdsrx2*/
+            reg = <6>;
+		
+            tw8842_lvdsrx2: endpoint {
+				remote-endpoint = <&hdmi2_in_con>;
+			};
+		};
+
+
+		//-- TW8842_PORT_CSI2 = 7
+		port@7 { /*tx*/
+			reg = <7>;
+
+			tw8842_csi2: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>; 
+                remote-endpoint = <&csi40_in>;
+                // remote-endpoint = <&csi41_in>;
+                
+                //--- virtual-channel = <0>; /* 0~3 */
+                //--- continous-clock = <1>; /* 0:non-continous 1:continous */
+                //--- clock = <2>; /* 0:NA, 1:continous 2:non-continous  */
+			};
+		};
+	};
+};
+
+/*---------------------OK--------------------*/
+&csi40 {
+	status = "okay";
+
+	ports {
+		port@0 {
+			reg = <0>;
+
+			csi40_in: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				remote-endpoint = <&tw8842_csi2>;
+			};
+		};
+	};
+};
+
+&csi41 {
+    status = "disabled";
+};
+/*--------------------------------------------*/
+
+/* ---------------try-------------------
+&csi40 {
+    status = "disabled";
+};
+
+&csi41 {
+	status = "okay";
+
+	ports {
+		port@0 {
+			reg = <0>;
+
+			csi41_in: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				remote-endpoint = <&tw8842_csi2>;
+			};
+		};
+	};
+};
+--------------------*/
+
+
+
+
+//----------------------
+// to make IMR as /dev/video4~7. Enable VIN0~VIN3.
+//---------------------
+
+&vin0 {
+	status = "okay";
+	/delete-node/ vin0csi20;
+};
+&vin1 {
+	status = "okay";
+	/delete-node/ vin1csi20;
+};
+&vin2 {
+	status = "okay";
+	/delete-node/ vin2csi20;
+};
+&vin3 {
+	status = "okay";
+	/delete-node/ vin2csi20;
+};
+
+
+&vin4 {
+    status = "disabled";
+};
+&vin5 {
+    status = "disabled";
+};
+&vin6 {
+    status = "disabled";
+};
+&vin7 {
+    status = "disabled";
+};
+

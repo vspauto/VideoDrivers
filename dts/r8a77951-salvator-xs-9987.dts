@@ -1,0 +1,143 @@
+/*
+ * Device Tree Source for the Salvator-XS 9987 board
+ *
+ * Copyright (C) 2022 Renesas Electronics Corp.
+ *
+ * This file is licensed under the terms of the GNU General Public License
+ * version 2.  This program is licensed "as is" without any warranty of any
+ * kind, whether express or implied.
+ */
+
+/dts-v1/;
+#include "r8a77951-salvator-xs.dts"
+
+/ {
+	model = "Renesas Salvator-XS +9987 board based on r8a7795 ES2.0+";
+	compatible = "renesas,salvator-xs", "renesas,r8a7795";
+
+	/delete-node/ cvbs-in;
+	/delete-node/ hdmi-in;
+
+	cvbs0-in {
+		compatible = "composite-video-connector";
+		label = "CVBS1 IN";
+
+		port {
+			cvbs0_con: endpoint {
+				remote-endpoint = <&isl79987_ain0>;
+			};
+		};
+	};
+	cvbs1-in {
+		compatible = "composite-video-connector";
+		label = "CVBS2 IN";
+
+		port {
+			cvbs1_con: endpoint {
+				remote-endpoint = <&isl79987_ain1>;
+			};
+		};
+	};
+	cvbs2-in {
+		compatible = "composite-video-connector";
+		label = "CVBS3 IN";
+
+		port {
+			cvbs2_con: endpoint {
+				remote-endpoint = <&isl79987_ain2>;
+			};
+		};
+	};
+	cvbs3-in {
+		compatible = "composite-video-connector";
+		label = "CVBS4 IN";
+
+		port {
+			cvbs3_con: endpoint {
+				remote-endpoint = <&isl79987_ain3>;
+			};
+		};
+	};
+};
+
+&i2c4 {
+	status = "okay";
+
+	/delete-node/ video-receiver@70;
+	
+	video-receiver@44 {
+		compatible = "isl,isl79987";
+		reg = <0x44>;
+
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		interrupt-parent = <&gpio6>;
+		interrupt-names = "intrq1", "intrq2";
+		interrupts = <30 IRQ_TYPE_LEVEL_LOW>,
+			     <31 IRQ_TYPE_LEVEL_LOW>;
+
+		//-- ISL79987_PORT_AIN0 = 0,
+        port@0 {
+            reg = <0>;
+            isl79987_ain0: endpoint {
+				remote-endpoint = <&cvbs0_con>;
+			};
+		};
+        port@1 {
+            reg = <1>;
+            isl79987_ain1: endpoint {
+				remote-endpoint = <&cvbs1_con>;
+			};
+		};
+        port@2 {
+            reg = <2>;
+            isl79987_ain2: endpoint {
+				remote-endpoint = <&cvbs2_con>;
+			};
+		};
+        port@3 {
+            reg = <3>;
+            isl79987_ain3: endpoint {
+				remote-endpoint = <&cvbs3_con>;
+			};
+		};
+		port@4 {
+			reg = <4>;
+
+			isl79987_csi2: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2>; /* <1 2 3 4> */
+
+                remote-endpoint = <&csi40_in>;
+			};
+		};
+	};
+};
+
+&csi20 {
+	status = "disabled";
+		
+	ports {
+		/delete-node/ port@0; 
+	};		
+};
+
+&csi40 {
+	status = "okay";
+
+	ports {
+		port@0 {
+			reg = <0>;
+
+			csi40_in: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2>; /* <1 2 3 4>; */
+				remote-endpoint = <&isl79987_csi2>;
+			};
+		};
+	};
+};
+
+
+

@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device Tree Source for the REA VSPAUTO ComExpress Extension board
+ *
+ * Copyright (C) 2023 Renesas Electronics Corp.
+ */
+
+/* come from ulcb-ccpf-sk.dtsi */
+
+/*
+                                                        result
+	LVDS out DF14 		- LVDS_0						=> OK
+	HDMI out type a 	- HDMI_1						=> OK
+	MIPI CSI0 input		- CSI_0 4Lanes	=> (CSI40).		=> OK
+	MIPI CSI2 input		- CSI_2 4Lanes	=> (CSI41).		=> OK
+	USB3.0 type A		- USB3.0_CH0					=> OK
+	USB2.0 type A		- USB2.0_CH0					=> OK
+	USB2.0 micro AB		- Serial to USB					=> OK
+	GPIO GP_5[16..13]	- GPIO							=> OK
+	SD CARD Memory Slot	- SDHI_3						=> OK
+	                                        (CSI20)     => OK
+*/
+
+/*
+	csi20: csi2@fea80000	2lane. vin0~vin7.
+	csi40: csi2@feaa0000	4lane. vin0,vin1,vin2,vin3.
+	csi41: csi2@feab0000	4lane. vin4,vin5,vin6,vin7. ComExpress
+	
+	hdmi0: hdmi@fead0000	on board
+	hdmi1: hdmi@feae0000	ComExpress
+	
+	lvds0: lvds@feb90000
+
+	
+Note: CeX for CSI4x
+	CN3:CSI40+I2C2. video0~video3.
+	CN4:CSI41+I2C4. video4~video7.
+	User can select I2C by Switch.
+
+	CN4+CSI41+I2C4+9974 is same as H3SK+9974EVB.
+*/
+
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+
+/ {
+	model = "Renesas R-Car Gen3 ULCB ComExpress VSPAUTO Extension board";
+
+	aliases {
+		serial1 = &scif1; /* for /dev/ttyS1 */
+		mmc2 = &sdhi3;    /* for /dev/mmcblk2 & /dev/mmcblk2p1 */
+	};
+
+	/* HDMI-A-2 */
+	hdmi1-out {
+		compatible = "hdmi-connector";
+		label = "HDMI1 OUT";
+		type = "a";
+
+		port {
+			hdmi1_con: endpoint {
+			};
+		};
+	};
+
+	/* LVDS-1 */
+	lvds {
+		compatible = "panel-lvds";
+
+		width-mm = <292>;
+		height-mm = <109>;
+
+		data-mapping = "vesa-24"; // or "jeida-24";
+		enable-gpios = <&gpio6 7 GPIO_ACTIVE_HIGH>;
+
+		panel-timing {
+			/* 1920x720 @ 99MHz */
+			clock-frequency = <99000000>;
+			hactive = <1920>;
+			vactive = <720>;
+			hfront-porch = <88>;
+			hsync-len = <44>;
+			hback-porch = <148>;
+			vfront-porch = <5>;
+			vsync-len = <5>;
+			vback-porch = <20>;
+		};
+
+		port {
+			lvds_in: endpoint {
+				remote-endpoint = <&lvds0_out>;
+			};
+		};
+	};
+
+
+	/* SD Host Interface.  */
+	vcc_sdhi3: regulator-vcc-sdhi3 {
+		compatible = "regulator-fixed";
+
+		regulator-name = "SDHI3 Vcc";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+
+		gpio = <&gpio3 15 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+	};
+
+	vccq_sdhi3: regulator-vccq-sdhi3 {
+		compatible = "regulator-gpio";
+
+		regulator-name = "SDHI3 VccQ";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <3300000>;
+
+		gpios = <&gpio3 14 GPIO_ACTIVE_HIGH>;
+		gpios-states = <1>;
+		states = <3300000 1>, <1800000 0>;
+	};
+};
+
+
+/* The Enhanced Host Controller Interface (EHCI) */
+//is a high-speed controller standard applicable to USB 2.0. 
+//UHCI- and OHCI-based systems,
+&ehci0 {
+	dr_mode = "host";
+	status = "okay";
+};
+
+&hsusb {
+	dr_mode = "host";
+	status = "okay";
+};
+
+/* Open Host Controller Interface (OHCI) */
+&ohci0 {
+	dr_mode = "host";
+	status = "okay";
+};
+
+
+&pfc {
+	sdhi3_pins: sd3 {
+		groups = "sdhi3_data4", "sdhi3_ctrl";
+		function = "sdhi3";
+		power-source = <3300>;
+	};
+
+	sdhi3_pins_uhs: sd3_uhs {
+		groups = "sdhi3_data4", "sdhi3_ctrl";
+		function = "sdhi3";
+		power-source = <1800>;
+	};
+
+	usb0_pins: usb0 {
+		groups = "usb0";
+		function = "usb0";
+	};
+
+	usb30_pins: usb30 {
+		groups = "usb30";
+		function = "usb30";
+	};
+	
+};
+
+&usb_extal_clk {
+	clock-frequency = <50000000>;
+};
+
+&usb2_phy0 {
+	pinctrl-0 = <&usb0_pins>;
+	pinctrl-names = "default";
+
+	renesas,no-otg-pins;
+
+	status = "okay";
+};
+
+&usb3_peri0 {
+	phys = <&usb3_phy0>;
+	phy-names = "usb";
+
+	companion = <&xhci0>;
+
+	status = "okay";
+};
+
+&usb3_phy0 {
+	status = "okay";
+};
+
+&usb3s0_clk {
+	clock-frequency = <100000000>;
+};
+
+/* eXtensible Host Controller Interface (xHCI) */
+&xhci0 {
+	pinctrl-0 = <&usb30_pins>;
+	pinctrl-names = "default";
+
+	status = "okay";
+};
+
+
+/* SD mmc connector */
+&sdhi3 {
+	pinctrl-0 = <&sdhi3_pins>;
+	pinctrl-1 = <&sdhi3_pins_uhs>;
+	pinctrl-names = "default", "state_uhs";
+
+	vmmc-supply = <&vcc_sdhi3>;
+	vqmmc-supply = <&vccq_sdhi3>;
+	cd-gpios = <&gpio4 15 GPIO_ACTIVE_LOW>;
+	//BKNote: do not add below line. If you want, use GPIO_ACTIVE_LOW.
+	//wp-gpios = <&gpio4 16 GPIO_ACTIVE_HIGH>; //ReadOnly
+	bus-width = <4>;
+	sd-uhs-sdr50;
+	sd-uhs-sdr104;
+	status = "okay";
+};
+
+/* Serial "/dev/ttyS1" */
+&scif1 {
+	//?? pinctrl-0 = <&scif2_pins>;
+	//?? pinctrl-names = "default";
+	status = "okay";
+};
+
+
+&hdmi1 {
+	status = "okay";
+
+	ports {
+		port@1 {
+			reg = <1>;
+			rcar_dw_hdmi1_out: endpoint {
+				remote-endpoint = <&hdmi1_con>;
+			};
+		};
+	};
+};
+
+&hdmi1_con {
+	remote-endpoint = <&rcar_dw_hdmi1_out>;
+};
+
+
+&lvds0 {
+	status = "okay";
+		
+	ports {
+		port@1 {
+			lvds0_out: endpoint {
+				remote-endpoint = <&lvds_in>;
+			};
+		};
+	};
+};
+
+
+

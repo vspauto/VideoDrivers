@@ -1,0 +1,119 @@
+/*
+ * Device Tree Source for the Salvator-XS 8846 board
+ *
+ * Copyright (C) 2015-2017 Renesas Electronics Corp.
+ *
+ * This file is licensed under the terms of the GNU General Public License
+ * version 2.  This program is licensed "as is" without any warranty of any
+ * kind, whether express or implied.
+ */
+
+/dts-v1/;
+#include "r8a77951-salvator-xs.dts"
+
+/ {
+	model = "Renesas Salvator-XS +8846 board based on r8a7795 ES2.0+";
+	compatible = "renesas,salvator-xs", "renesas,r8a7795";
+
+	/delete-node/ cvbs-in;
+	/delete-node/ hdmi-in;
+
+	cvbs-in {
+		compatible = "composite-video-connector";
+		label = "CVBS IN";
+
+		port {
+			cvbs_con: endpoint {
+				remote-endpoint = <&tw8846_ain>;
+			};
+		};
+	};
+
+	hdmi-in {
+		compatible = "hdmi-connector";
+		label = "HDMI IN";
+		type = "a";
+
+		port {
+			hdmi_in_con: endpoint {
+				remote-endpoint = <&tw8846_dtva>;
+			};
+		};
+	};
+};
+
+&i2c4 {
+	status = "okay";
+
+    /delete-node/ video-receiver@70;
+
+	video-receiver@44 {
+		compatible = "tw,tw8846";
+		reg = <0x44>;
+
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		interrupt-parent = <&gpio6>;
+		interrupt-names = "intrq1", "intrq2";
+		interrupts = <30 IRQ_TYPE_LEVEL_LOW>,
+			     <31 IRQ_TYPE_LEVEL_LOW>;
+
+		//-- TW8846_PORT_AIN0 = 0,
+        port@0 {
+            reg = <0>;
+
+            tw8846_ain: endpoint {
+				remote-endpoint = <&cvbs_con>;
+			};
+		};
+
+		//-- TW8846_PORT_DTVA = 2, 
+        port@2 {
+            reg = <2>;
+
+            tw8846_dtva: endpoint {
+				remote-endpoint = <&hdmi_in_con>;
+			};
+		};
+		//-- TW8846_PORT_CSI2 = 6,	or 3
+		port@3 {
+			reg = <3>;
+
+			tw8846_csi2: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+                
+				virtual-channel = <0>;	/* Set virtual channel. */
+
+                remote-endpoint = <&csi40_in>;
+			};
+		};
+	};
+};
+
+&csi20 {
+	status = "disabled";
+		
+	ports {
+		/delete-node/ port@0; 
+	};		
+};
+
+
+&csi40 {
+	status = "okay";
+
+	ports {
+		port@0 {
+			reg = <0>;
+
+			csi40_in: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				remote-endpoint = <&tw8846_csi2>;
+			};
+		};
+	};
+};
+

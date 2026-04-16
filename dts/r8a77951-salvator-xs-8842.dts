@@ -1,0 +1,270 @@
+/*
+ * Device Tree Source for the Salvator-XS 8842 board
+ *
+ * Copyright (C) 2015-2017 Renesas Electronics Corp.
+ *
+ * This file is licensed under the terms of the GNU General Public License
+ * version 2.  This program is licensed "as is" without any warranty of any
+ * kind, whether express or implied.
+ */
+
+/dts-v1/;
+#include "r8a77951-salvator-xs.dts"
+
+/ {
+	model = "Renesas Salvator-XS +8842 board based on r8a7795 ES2.0+";
+	compatible = "renesas,salvator-xs", "renesas,r8a7795";
+
+    soc: soc {
+		/*-----------------------
+		If we use rcar-imr, (fe860000.imr-lx4) and (imr_00) are conflicted.
+		[  ] genirq: Flags mismatch irq 168. 00000004 (fe860000.imr-lx4) vs. 00000004 (imr_00)
+		[  ] imr fe860000.imr-lx4: cannot claim IRQ 168
+		....
+
+		I saw same error on Salvator-XS
+		[   16.812737] imr fe860000.imr-lx4: IMR device (pdev: -1) registered as /dev/video4
+		[   16.820719] imr fe870000.imr-lx4: IMR device (pdev: -1) registered as /dev/video5
+		[   16.828673] imr fe880000.imr-lx4: IMR device (pdev: -1) registered as /dev/video6
+		[   16.836725] imr fe890000.imr-lx4: IMR device (pdev: -1) registered as /dev/video7
+		[   16.851206] genirq: Flags mismatch irq 185. 00000004 (imr_00) vs. 00000004 (fe860000.imr-lx4)
+		[   16.859947] uio_pdrv_genirq fe860000.imrlx4_imr0: unable to register uio device
+		[   16.867321] uio_pdrv_genirq: probe of fe860000.imrlx4_imr0 failed with error -16
+		[   16.874993] genirq: Flags mismatch irq 186. 00000004 (imr_01) vs. 00000004 (fe870000.imr-lx4)
+		[   16.883668] uio_pdrv_genirq fe870000.imrlx4_imr1: unable to register uio device
+		[   16.891034] uio_pdrv_genirq: probe of fe870000.imrlx4_imr1 failed with error -16
+		[   16.898738] genirq: Flags mismatch irq 187. 00000004 (imr_02) vs. 00000004 (fe880000.imr-lx4)
+		[   16.908767] uio_pdrv_genirq fe880000.imrlx4_imr2: unable to register uio device
+		[   16.917352] uio_pdrv_genirq: probe of fe880000.imrlx4_imr2 failed with error -16
+		[   16.926376] genirq: Flags mismatch irq 188. 00000004 (imr_03) vs. 00000004 (fe890000.imr-lx4)
+		[   16.936101] uio_pdrv_genirq fe890000.imrlx4_imr3: unable to register uio device
+		[   16.943666] uio_pdrv_genirq: probe of fe890000.imrlx4_imr3 failed with error -16
+
+
+		imr-lx4@fe860000 { ...};
+		imr-lx4@fe870000 { ...};
+		imr-lx4@fe880000 { ...};
+		imr-lx4@fe890000 { ...};
+
+		imrlx4_imr0 { ... };
+		imrlx4_imr1 { ... };
+		imrlx4_imr2 { ... };
+		imrlx4_imr3 { ... };
+		------------------------*/
+
+		/delete-node/ imrlx4_imr0;
+		/delete-node/ imrlx4_imr1;
+		/delete-node/ imrlx4_imr2;
+		/delete-node/ imrlx4_imr3;
+    };
+
+//    /delete-node/ hdmi1-out;    // salvator-common.dtsi
+//    /delete-node/ lvds;         // salvator-common.dtsi
+//    /delete-node/ vga;          // salvator-common.dtsi
+//    /delete-node/ vga-encoder;  // salvator-common.dtsi
+
+    /delete-node/ vga;
+    /delete-node/ vga-encoder;
+ 
+	/delete-node/ cvbs-in;
+	cvbs-in {
+		compatible = "composite-video-connector";
+		label = "CVBS1 IN";
+
+		port {
+			cvbs_con: endpoint {
+				remote-endpoint = <&tw8842_ain>;
+			};
+		};
+	};
+	//cvbs1-in {
+	//	compatible = "composite-video-connector";
+	//	label = "CVBS2 IN";
+	//
+	//	port {
+	//		cvbs1_con: endpoint {
+	//			remote-endpoint = <&tw8842_ain1>;
+	//		};
+	//	};
+	//};
+
+
+
+	/delete-node/ hdmi-in;
+	//---ref:salvator-common.dtsi
+	hdmi1-in {
+		compatible = "hdmi-connector";
+		label = "HDMI1 IN";
+		type = "a";
+
+		port {
+			hdmi1_in_con: endpoint {
+				remote-endpoint = <&tw8842_dtva>;
+			};
+		};
+	};
+	hdmi2-in {
+		compatible = "hdmi-connector";
+		label = "HDMI2 IN";
+		type = "a";
+	
+		port {
+			hdmi2_in_con: endpoint {
+				remote-endpoint = <&tw8842_dtvb>;
+			};
+		};
+	};
+};
+
+
+
+// r8a77951.dtsi    
+&du {		
+	ports {
+		/delete-node/ port@0;   // du_out_rgb
+//		/delete-node/ port@2;   // dw_hdmi1_in
+//		/delete-node/ port@3;   // lvds0_in 
+	};		
+};
+
+// r8a77951-salvator-xs.dts
+//&hdmi1 {
+//	status = "disabled";
+//};
+// salvator-common.dtsi
+&lvds0 {
+	status = "disabled";
+};
+
+
+
+&i2c4 {
+	status = "okay";
+	
+	/delete-property/ clock-frequency;
+	/delete-node/ video-receiver@70;
+
+
+	// clock-frequency = <100000>;
+	// clock-frequency = <50000>;
+	// smbus = "true";
+	// smbus;
+
+	
+
+	video-receiver@44 {
+		compatible = "tw,tw8842";
+		reg = <0x44>;
+
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		interrupt-parent = <&gpio6>;
+		interrupt-names = "intrq1", "intrq2";
+		interrupts = <30 IRQ_TYPE_LEVEL_LOW>,
+			     <31 IRQ_TYPE_LEVEL_LOW>;
+
+		//-- TW8842_PORT_AIN0 = 0,
+		//   share with TW8842_PORT_AIN1 = 1
+        port@0 { /*afe CVBS1 or CVBS2 */
+            reg = <0>;
+
+            tw8842_ain: endpoint {
+				remote-endpoint = <&cvbs_con>;
+			};
+		};
+
+		port@2 { /*mipirx*/
+            reg = <2>;
+		
+            tw8842_mipirx: endpoint {
+				remote-endpoint = <&hdmi1_in_con>;
+			};
+		};
+
+		port@3 { /*dtva*/
+            reg = <3>;
+		
+            tw8842_dtva: endpoint {
+				remote-endpoint = <&hdmi1_in_con>;
+			};
+		};
+
+        port@4 { /*dtvb*/
+            reg = <4>;
+		
+            tw8842_dtvb: endpoint {
+				remote-endpoint = <&hdmi2_in_con>;
+			};
+		};
+
+        port@5 { /*lvdsrx1*/
+            reg = <5>;
+		
+            tw8842_lvdsrx1: endpoint {
+				remote-endpoint = <&hdmi2_in_con>;
+			};
+		};
+        port@6 { /*lvdsrx2*/
+            reg = <6>;
+		
+            tw8842_lvdsrx2: endpoint {
+				remote-endpoint = <&hdmi2_in_con>;
+			};
+		};
+
+
+		//-- TW8842_PORT_CSI2 = 7
+		port@7 { /*tx*/
+			reg = <7>;
+
+			tw8842_csi2: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>; 
+                remote-endpoint = <&csi40_in>;
+                
+                //--- virtual-channel = <0>; /* 0~3 */
+                //--- continous-clock = <1>; /* 0:non-continous 1:continous */
+			};
+		};
+	};
+};
+
+&csi20 {
+	status = "disabled";
+		
+	ports {
+		/delete-node/ port@0; 
+	};		
+};
+
+
+&csi40 {
+	status = "okay";
+
+	ports {
+		port@0 {
+			reg = <0>;
+
+			csi40_in: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				remote-endpoint = <&tw8842_csi2>;
+			};
+		};
+	};
+};
+
+&vin4 {
+	status = "disabled";
+};
+&vin5 {
+	status = "disabled";
+};
+&vin6 {
+	status = "disabled";
+};
+&vin7 {
+	status = "disabled";
+};
+

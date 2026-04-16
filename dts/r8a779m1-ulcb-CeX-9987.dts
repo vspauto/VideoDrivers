@@ -1,0 +1,171 @@
+/*
+ * Device Tree Source for the H3eSK+CeX 9987 board
+ *
+ * Copyright (C) 2023 Renesas Electronics Corp.
+ *
+ * This file is licensed under the terms of the GNU General Public License
+ * version 2.  This program is licensed "as is" without any warranty of any
+ * kind, whether express or implied.
+ */
+
+/dts-v1/;
+#include "r8a779m1-ulcb.dts"
+#include "ulcb-CeX.dtsi"
+
+/ {
+	model = "Renesas H3eSK+CeX 9987 on I2C2 CSI40";
+	compatible = "renesas,h3ulcb", "renesas,r8a7795";
+
+	/delete-node/ cvbs-in;
+	/delete-node/ hdmi-in;
+
+	cvbs0-in {
+		compatible = "composite-video-connector";
+		label = "CVBS1 IN";
+
+		port {
+			cvbs0_con: endpoint {
+				remote-endpoint = <&isl79987_ain0>;
+			};
+		};
+	};
+	cvbs1-in {
+		compatible = "composite-video-connector";
+		label = "CVBS2 IN";
+
+		port {
+			cvbs1_con: endpoint {
+				remote-endpoint = <&isl79987_ain1>;
+			};
+		};
+	};
+	cvbs2-in {
+		compatible = "composite-video-connector";
+		label = "CVBS3 IN";
+
+		port {
+			cvbs2_con: endpoint {
+				remote-endpoint = <&isl79987_ain2>;
+			};
+		};
+	};
+	cvbs3-in {
+		compatible = "composite-video-connector";
+		label = "CVBS4 IN";
+
+		port {
+			cvbs3_con: endpoint {
+				remote-endpoint = <&isl79987_ain3>;
+			};
+		};
+	};
+};
+
+&i2c2 {
+	status = "okay";
+
+	//--- /delete-node/ video-receiver@70;
+	
+	video-receiver@44 {
+		compatible = "isl,isl79987";
+		reg = <0x44>;
+
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		//-- ISL79987_PORT_AIN0 = 0,
+        port@0 {
+            reg = <0>;
+            isl79987_ain0: endpoint {
+				remote-endpoint = <&cvbs0_con>;
+			};
+		};
+        port@1 {
+            reg = <1>;
+            isl79987_ain1: endpoint {
+				remote-endpoint = <&cvbs1_con>;
+			};
+		};
+        port@2 {
+            reg = <2>;
+            isl79987_ain2: endpoint {
+				remote-endpoint = <&cvbs2_con>;
+			};
+		};
+        port@3 {
+            reg = <3>;
+            isl79987_ain3: endpoint {
+				remote-endpoint = <&cvbs3_con>;
+			};
+		};
+		port@4 {
+			reg = <4>;
+
+			isl79987_csi2: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2>;
+
+                remote-endpoint = <&csi40_in>;
+			};
+		};
+	};
+};
+
+&csi40 {
+	status = "okay";
+
+	ports {
+		port@0 {
+			reg = <0>;
+
+			csi40_in: endpoint {
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				remote-endpoint = <&isl79987_csi2>;
+			};
+		};
+	};
+};
+
+&csi41 {
+    status = "disabled";
+};
+
+//----------------------
+// to make IMR as /dev/video4~7. Enable VIN0~VIN3.
+//---------------------
+&vin0 {
+    status = "okay";
+	/delete-node/ vin0csi20;
+};
+&vin1 {
+    status = "okay";
+	/delete-node/ vin1csi20;
+};
+&vin2 {
+    status = "okay";
+	/delete-node/ vin2csi20;
+};
+&vin3 {
+    status = "okay";
+	/delete-node/ vin2csi20;
+};
+
+&vin4 {
+    status = "disabled";
+	/delete-node/ vin4csi20;
+};
+&vin5 {
+    status = "disabled";
+	/delete-node/ vin5csi20;
+};
+&vin6 {
+    status = "disabled";
+	/delete-node/ vin6csi20;
+};
+&vin7 {
+    status = "disabled";
+	/delete-node/ vin7csi20;
+};
+
+

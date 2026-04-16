@@ -1,0 +1,258 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device Tree Source for the H3ULCB REA VSPAUTO ComExpress Extension board for raa279974
+ *
+ * Copyright (C) 2023 Renesas Electronics Corp.
+ */
+
+#include "r8a779m1-ulcb.dts"
+#include "ulcb-CeX.dtsi"
+
+/ {
+	model = "H3eSK+CeX LVDS 2560x720@60 + 9974 on I2C4 CSI41";
+	compatible = "renesas,h3ulcb", "renesas,r8a7795";
+		
+	soc: soc {
+		/delete-node/ imrlx4_imr0;
+		/delete-node/ imrlx4_imr1;
+		/delete-node/ imrlx4_imr2;
+		/delete-node/ imrlx4_imr3;
+	};
+	
+	leds {	    
+	    led5 {
+	        /delete-property/ gpios;
+	    };
+	    led6 {
+	        /delete-property/ gpios;
+	    };
+	};
+
+	lvds {
+		/delete-node/ panel-timing;
+
+		panel-timing {
+			/* 2560x720 @ 117.257MHz */
+			clock-frequency = <117257000>;
+			hactive = <2560>;
+			vactive = <720>;
+			hfront-porch = <8>;
+			hsync-len = <32>;
+			hback-porch = <40>;
+			vfront-porch = <7>;
+			vsync-len = <8>;
+			vback-porch = <6>;
+		};
+	};
+
+};
+
+/*----------------------------
+	lvds {
+		compatible = "panel-lvds";
+
+		width-mm = <292>;
+		height-mm = <109>;
+
+		data-mapping = "vesa-24"; //"jeida-24";
+		enable-gpios = <&gpio6 7 GPIO_ACTIVE_HIGH>;
+
+		panel-timing {
+			// 1920x720 @ 99MHz
+			clock-frequency = <99000000>;
+			hactive = <1920>;
+			vactive = <720>;
+			hfront-porch = <88>;
+			hsync-len = <44>;
+			hback-porch = <148>;
+			vfront-porch = <5>;
+			vsync-len = <5>;
+			vback-porch = <20>;
+		};
+
+		port {
+			lvds_in: endpoint {
+				remote-endpoint = <&lvds0_out>;
+			};
+		};
+	};
+------------------------------*/
+/*
+ * for 2560x720@60(59.94) video
+ * VESA CVT Name: 1.84M-R
+ *
+ *	pclock 117.257MHz
+ *
+ *  H	2640	2560	80(8,32,40)
+ *	V	741		720		21(7+8+6)
+ *
+ *	H/2	1320	1280	40(4,16,20)
+ *
+ *
+ */
+
+
+
+
+
+
+&csi40 {
+    status = "disabled";
+};
+
+//====================================
+// csi41 on i2c4 + vin4~vin7
+//====================================
+&csi41 {
+    status = "okay";
+	
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+
+			csi41_in: endpoint {
+				/* ecc-interrupt;  enable ecc interrupt. Use only for Debugging */
+				clock-lanes = <0>;
+				data-lanes = <1 2 3 4>;
+				remote-endpoint = <&raa279974B_csi2>;
+				multi-channel = <15>; /* 4CHs = 1111b */
+			};
+		};
+
+		port@1 {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			reg = <1>;
+
+			csi41vin4: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&vin4csi41>;
+			};
+			csi41vin5: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&vin5csi41>;
+			};
+			csi41vin6: endpoint@2 {
+				reg = <2>;
+				remote-endpoint = <&vin6csi41>;
+			};
+			csi41vin7: endpoint@3 {
+				reg = <3>;
+				remote-endpoint = <&vin7csi41>;
+			};
+		};
+	};
+};
+
+&i2c4 {
+	//--- /delete-node/hdmi-in@34;
+	//--- /delete-node/composite-in@70;
+	//--- /delete-node/video-receiver@70;
+
+	status = "okay";
+    
+    raa279974@3d {
+        compatible = "raa,raa279974";
+        reg = <0x3D>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+		
+        ahl,debug = <1>;    /* 1 for the AHL debug message, and TestPattern */
+        panel = <0>;     /* 0:disable, 720 or 1080 */
+
+        port@0 {
+            reg = <0>;
+            raa279972B_ahd0: endpoint@0 {
+                virtual-channel = <0>;
+                vid.source = <0>;   /* 0:ISP 1:HDMI */
+                vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+                vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+            };
+        };
+        port@1 {
+            reg = <1>;
+            raa279972B_ahd1: endpoint@1 {
+                virtual-channel = <1>;
+                vid.source = <0>;   /* 0:ISP 1:HDMI */
+                vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+                vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+            };
+        };
+        port@2 {
+            reg = <2>;
+            raa279972B_ahd2: endpoint@2 {
+                virtual-channel = <2>;
+                vid.source = <0>;   /* 0:ISP 1:HDMI */
+                vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+                vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+            };
+        };
+        port@3 {
+            reg = <3>;
+            raa279972B_ahd3: endpoint@3 {
+                virtual-channel = <3>;
+                vid.source = <0>;   /* 0:ISP 1:HDMI */
+                vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+                vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+            };
+        };
+        port@4 {
+            reg = <4>;
+            raa279974B_csi2: endpoint {
+                clock-lanes = <0>;
+                data-lanes = <1 2 3 4>;
+                csi-rate =  <594>;  /* 720P30_4CH_4Lane = 37.125*16*4/4 */ 
+                remote-endpoint = <&csi41_in>;
+			};
+		};
+		/* port@5 reserved for CVBS. */
+		/* port@6 reserved for BT601(BT656) output.*/
+	};
+};
+
+
+//----------------------
+// to make IMR as /dev/video4~7. 
+//	Disable VIN0~VIN3 for CSI40.
+//	Enable VIN4~VIN7 for CSI41.
+//---------------------
+
+&vin0 {
+    status = "disabled";
+	/delete-node/ vin0csi20;
+};
+&vin1 {
+    status = "disabled";
+	/delete-node/ vin1csi20;
+};
+&vin2 {
+    status = "disabled";
+	/delete-node/ vin2csi20;
+};
+&vin3 {
+    status = "disabled";
+	/delete-node/ vin2csi20;
+};
+
+&vin4 {
+    status = "okay";
+	/delete-node/ vin4csi20;
+};
+&vin5 {
+    status = "okay";
+	/delete-node/ vin5csi20;
+};
+&vin6 {
+    status = "okay";
+	/delete-node/ vin6csi20;
+};
+&vin7 {
+    status = "okay";
+	/delete-node/ vin7csi20;
+};
+
+

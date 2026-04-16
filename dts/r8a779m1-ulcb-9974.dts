@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device Tree Source for the H3ULCB-2G AHL 9974 board
+ *
+ * Copyright (C) 2022-2024 Renesas Electronics Corp.
+ */
+
+
+#include "r8a779m1-ulcb.dts"
+
+/ {
+    model = "Renesas H3ULCB-2G AHL 9974 on r8a779m1";
+    compatible = "renesas,h3ulcb", "renesas,r8a779m1", "renesas,r8a7795";
+
+    soc: soc {
+        /*-----------------------
+        If we use rcar-imr, (fe860000.imr-lx4) and (imr_00) are conflicted.
+        [  ] genirq: Flags mismatch irq 168. 00000004 (fe860000.imr-lx4) vs. 00000004 (imr_00)
+        [  ] imr fe860000.imr-lx4: cannot claim IRQ 168
+        ....
+        imr-lx4@fe860000 { ...};
+        imr-lx4@fe870000 { ...};
+        imr-lx4@fe880000 { ...};
+        imr-lx4@fe890000 { ...};
+
+        imrlx4_imr0 { ... };
+        imrlx4_imr1 { ... };
+        imrlx4_imr2 { ... };
+        imrlx4_imr3 { ... };
+        ------------------------*/
+
+        /delete-node/ imrlx4_imr0;
+        /delete-node/ imrlx4_imr1;
+        /delete-node/ imrlx4_imr2;
+        /delete-node/ imrlx4_imr3;
+    };
+
+    //--- keyboard {
+    //---    /delete-node/ key-1;
+    //--- };
+
+    leds {
+        led5 {
+            /delete-property/ gpios;
+        };
+        led6 {
+            /delete-property/ gpios;
+        };
+        //or
+        //---/delete-node/ led5;
+        //---/delete-node/ led6;
+    };
+};
+
+&csi20 {
+    status = "disabled";
+};
+
+&csi40 {
+    status = "disabled";
+};
+
+&csi41 {
+    status = "okay";
+
+    ports {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        port@0 {
+            reg = <0>;
+
+            csi41_in: endpoint {
+                clock-lanes = <0>;
+                data-lanes = <1 2 3 4>;
+                remote-endpoint = <&raa279974_csi2>;
+                // ecc-interrupt;  /* enable ecc interrupt. Use only for Debugging */
+                field-even-num = <1>; /* 9974 need fld_fld_num(1) */
+            };
+        };
+
+        port@1 {
+            #address-cells = <1>;
+            #size-cells = <0>;
+            reg = <1>;
+
+            csi41vin4: endpoint@0 {
+                reg = <0>;
+                remote-endpoint = <&vin4csi41>;
+            };
+            csi41vin5: endpoint@1 {
+                reg = <1>;
+                remote-endpoint = <&vin5csi41>;
+            };
+            csi41vin6: endpoint@2 {
+                reg = <2>;
+                remote-endpoint = <&vin6csi41>;
+                };
+            csi41vin7: endpoint@3 {
+                reg = <3>;
+                remote-endpoint = <&vin7csi41>;
+            };
+        };
+    };
+};
+
+&i2c4 {
+    //--- /delete-node/hdmi-in@34;
+    //--- /delete-node/composite-in@70;
+    //--- /delete-node/video-receiver@70;
+
+    status = "okay";
+
+    raa279974@3D {
+        compatible = "raa,raa279974";
+        reg = <0x3D>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+        ahl,debug = <1>;    /* 1 for the AHL debug message, and TestPattern */
+        panel = <0>;        /* 0:disable, 720 or 1080 */
+
+        port@0 {
+            reg = <0>;
+            raa279972_ahd0: endpoint@0 {
+                virtual-channel = <0>;
+                cch-disable;
+                vid.source = <0>;   /* 0:ISP 1:HDMI 2:AHD Camera */
+                vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+                vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+            };
+        };
+        port@1 {
+            reg = <1>;
+            raa279972_ahd1: endpoint@1 {
+                virtual-channel = <1>;
+                cch-disable;
+                vid.source = <0>;   /* 0:ISP 1:HDMI 2:AHD Camera */
+                vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+                vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+            };
+        };
+        port@2 {
+            reg = <2>;
+            raa279972_ahd2: endpoint@2 {
+                virtual-channel = <2>;
+                cch-disable;
+                vid.source = <0>;   /* 0:ISP 1:HDMI 2:AHD Camera */
+                vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+                vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+            };
+        };
+        port@3 {
+            reg = <3>;
+            raa279972_ahd3: endpoint@3 {
+                virtual-channel = <3>;
+                cch-disable;
+                vid.source = <0>;   /* 0:ISP 1:HDMI 2:AHD Camera */
+                vid.media = <1>;    /* 0:DVP 1:BT656 2:MIPI_RX */
+                vid.format = <0>;   /* 0:720P30 1:720P60 2:1080P30 3:720P59 */
+            };
+        };
+        port@4 {
+            reg = <4>;
+            raa279974_csi2: endpoint {
+                clock-lanes = <0>;
+                data-lanes = <1 2 3 4>;
+                csi-rate =  <594>;  /* 720P30_4CH_4Lane = 37.125*16*4/4 */ 
+                remote-endpoint = <&csi41_in>;
+            };
+        };
+        /* port@5 reserved for CVBS. */
+        /* port@6 reserved for BT601(BT656) output. */
+    };
+};
+
+&vin0 {
+    status = "disabled";
+};
+&vin1 {
+    status = "disabled";
+};
+&vin2 {
+    status = "disabled";
+};
+&vin3 {
+    status = "disabled";
+};
+
+/*=========================================================*/
+/* for CSI41 that is on Com-Express (CSI2) raa279974 */
+&vin4 {
+    status = "okay";
+};
+&vin5 {
+    status = "okay";
+};
+&vin6 {
+    status = "okay";
+};
+&vin7 {
+    status = "okay";
+};
+
